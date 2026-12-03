@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DriveCore Sentinel · NetOps</title>
+<link rel="stylesheet" href="style.css">
+<script src="vis-network.min.js"></script>
+<script src="data/demo-data.js"></script>
+<script src="demo-shim.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 64 64" class="shield"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient></defs>
+      <path d="M32 4 56 12v18c0 15-10 26-24 30C18 56 8 45 8 30V12z" fill="none" stroke="url(#g)" stroke-width="4"/>
+      <path d="M22 30h8l4-8 4 16 3-8h5" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div><div class="b1">DRIVECORE <span>SENTINEL</span></div><div class="b2">NetOps Control Center · programozott hálózatkonfiguráció</div></div>
+  </div>
+  <nav class="tabs">
+    <button data-tab="topo" class="active">Topológia</button>
+    <button data-tab="disc" class="disc-tab">Felderítés</button>
+    <button data-tab="plan">VLAN-tervező</button>
+    <button data-tab="cfg">Konfigurációk</button>
+    <button data-tab="val">Validálás</button>
+    <button data-tab="aud">Audit</button>
+    <button data-tab="sen" class="sen-tab">Sentinel<i id="senDot"></i></button>
+    <button data-tab="exp">Export</button>
+  </nav>
+  <div class="status">
+    <div class="srcsw" title="Mit mutasson a dashboard: a tervet (halozat.yaml) vagy a felderített, valós hálózatot"><button data-src="plan">Terv</button><button data-src="live" disabled><i></i>Élő hálózat</button></div>
+    <span id="planStatus" class="pill">…</span><span id="clock"></span></div>
+</header>
+
+<section class="kpis" id="kpis"></section>
+
+<main>
+  <!-- ===================== TOPOLÓGIA ===================== -->
+  <section class="tab active" id="tab-topo">
+    <div class="topo-wrap">
+      <div class="topo-canvas"><div id="net"></div>
+        <div class="topo-tools">
+          <label><input type="checkbox" id="tVpn" checked> VPN-alagutak</label>
+          <label><input type="checkbox" id="tLbl" checked> Portcímkék</label>
+          <label><input type="checkbox" id="tAnim" checked> Forgalom animáció</label>
+          <label id="tMonWrap" style="display:none" class="mon"><input type="checkbox" id="tMon"> Élő figyelés</label>
+          <button class="ghost" id="fitBtn">Teljes nézet</button>
+        </div>
+        <div class="legend">
+          <span><i class="l straight"></i>réz, egyenes</span><span><i class="l cross"></i>réz, kereszt</span>
+          <span><i class="l serial"></i>soros WAN</span><span><i class="l wifi"></i>Wi-Fi</span><span><i class="l vpn"></i>IPsec VPN</span>
+        </div>
+      </div>
+      <aside class="side" id="side">
+        <div class="empty">Kattints egy eszközre a részletekért.</div>
+      </aside>
+    </div>
+  </section>
+
+
+  <!-- ===================== FELDERÍTÉS ===================== -->
+  <section class="tab" id="tab-disc">
+    <div class="disc-grid">
+      <div class="card disc-ctl">
+        <h3>Hálózatfelderítés IP-cím alapján</h3>
+        <div class="dmodes">
+          <button data-m="ssh">Valódi eszközök<small>SSH · Netmiko</small></button>
+          <button data-m="lab" class="active">Szimulált labor<small>eszközök nélkül</small></button>
+          <button data-m="file">Config-fájlok<small>feltöltés</small></button>
+        </div>
+        <div class="dpanel form" data-m="ssh" style="display:none">
+          <label>Kiindulási címek (IP, tartomány: 10.10.10.0/24 vagy 10.10.10.1-20)<textarea id="dSeeds" rows="3"></textarea></label>
+          <label>Hatókör (csak ezeken belül követi a szomszédokat)<input id="dScope"></label>
+          <div class="row2"><label>Felhasználó<input id="dUser" autocomplete="username"></label><label>Jelszó<input id="dPass" type="password" autocomplete="current-password"></label></div>
+          <label>Enable jelszó (ha más)<input id="dSecret" type="password" autocomplete="off"></label>
+          <label class="cb"><input type="checkbox" id="dFollow" checked> Szomszédok automatikus követése (CDP, útvonalak, VPN-társak)</label>
+          <label class="cb"><input type="checkbox" id="dTelnet"> Telnet (ha az eszközön még nincs SSH)</label>
+          <div class="muted tiny" id="dNetmiko"></div>
+          <div class="muted tiny">A jelszó csak a memóriában marad, sehová nem mentődik. Az eszközökön előtte be kell állítani a menedzsment-elérést (bootstrap/ mappa).</div>
+        </div>
+        <div class="dpanel form" data-m="lab">
+          <p class="muted tiny">A terv (halozat.yaml) eszközei „virtuális Cisco-eszközként” válaszolnak – ugyanazokra a show parancsokra, ugyanabban a formátumban, mint a valódiak. Hibát is szimulálhatsz: a Topológia fülön kattints egy kábelre vagy eszközre.</p>
+          <label>Kiindulási cím<textarea id="dLabSeeds" rows="2"></textarea></label>
+          <label class="cb"><input type="checkbox" id="dLabFollow" checked> Szomszédok automatikus követése</label>
+        </div>
+        <div class="dpanel" data-m="file" style="display:none">
+          <label class="drop" id="dDrop"><input type="file" id="dFiles" multiple accept=".txt,.cfg,.conf" hidden>
+            <b>Húzd ide a running-config fájlokat</b><span class="muted">vagy kattints a tallózáshoz (.txt, .cfg)</span></label>
+          <div id="dFileList"></div>
+          <button class="ghost" id="dSample" style="margin-top:8px">Mintaadat: a projekt eleji PT-configok</button>
+        </div>
+        <div class="btns" style="margin-top:12px"><button class="primary" id="dStart">▶ Felderítés indítása</button><button class="ghost danger" id="dStop" disabled>■ Leállítás</button></div>
+        <div class="dprog"><div class="bar"><i id="dBar"></i></div><div class="muted tiny" id="dPhase">Még nem futott felderítés.</div></div>
+        <div class="dcount">
+          <div><b id="cDev">0</b><span>eszköz</span></div><div><b id="cIf">0</b><span>élő interfész</span></div><div><b id="cLink">0</b><span>kapcsolat</span></div>
+          <div><b id="cEp">0</b><span>végpont</span></div><div><b id="cVlan">0</b><span>VLAN</span></div><div><b id="cVpn">0</b><span>VPN</span></div>
+        </div>
+        <div id="dAfter" style="display:none">
+          <div class="btns"><button class="primary" id="dToTopo">Megnyitás a Topológiában</button>
+            <a class="ghost btnlink" href="data/halozat_felderitett.yaml" download>YAML letöltése</a></div>
+          <div class="btns" style="margin-top:8px"><button class="ghost" id="dAdopt" title="A VLAN-tervező a felderített hálózatból dolgozik, nem a kézzel írt halozat.yaml-ből">Legyen ez a tervezés alapja</button></div>
+          <label class="cb mon" id="dMonWrap" style="margin-top:10px"><input type="checkbox" id="dMon"> Élő figyelés
+            <select id="dMonInt"><option value="5">5 mp</option><option value="10" selected>10 mp</option><option value="30">30 mp</option></select></label>
+        </div>
+      </div>
+      <div class="card disc-map"><div id="dnet"></div><div class="dscan" id="dScan"></div>
+        <div class="dhint">Szürke, szaggatott: már látszik (CDP / next-hop), de még nem jelentkeztünk be rá · Sárga radar: lekérdezés folyamatban</div></div>
+      <div class="card disc-log"><div class="cfg-head"><h3>Napló</h3><label class="cb tiny"><input type="checkbox" id="dVerbose"> parancsok is</label></div><div id="dLog" class="term"></div></div>
+    </div>
+    <div class="disc-grid2">
+      <div class="card"><div class="cfg-head"><h3>Megállapítások</h3><span class="tiny" id="dFindSum"></span></div><ul class="checks dfind" id="dFind"><li class="ok"><span class="ic">·</span><span class="muted">A felderítés után itt jelennek meg a hibák és az ellenőrzések.</span></li></ul></div>
+      <div class="card"><h3>Pillanatképek és változások</h3><div id="dSnaps"></div></div>
+    </div>
+  </section>
+
+  <!-- ===================== VLAN-TERVEZŐ ===================== -->
+  <section class="tab" id="tab-plan">
+    <div class="plan-grid">
+      <div class="card">
+        <h3>Új VLAN tervezése</h3>
+        <div class="origin" id="planOrigin"></div>
+        <p class="muted">A tervező a halozat.yaml modelljét módosítja. Alkalmazás előtt a validátor ellenőrzi, és megmutatja, pontosan milyen parancsokat kell beírni az eszközökre.</p>
+        <form id="vlanForm" class="form">
+          <label>Telephely<select name="site" id="fSite"><option>Budapest</option><option>Győr</option></select></label>
+          <div class="row2">
+            <label>VLAN ID<input name="id" id="fId" type="number" min="2" max="4094" value="70" required></label>
+            <label>Név<input name="name" id="fName" value="MARKETING" required></label>
+          </div>
+          <label>IPv4 hálózat<input name="net4" id="fNet4"></label>
+          <label>IPv6 hálózat<input name="net6" id="fNet6"></label>
+          <div class="row2">
+            <label>DNS-kiszolgáló<select name="dns"><option value="10.20.40.10">10.20.40.10 (belső, AD)</option><option value="8.8.8.8">8.8.8.8 (nyilvános)</option></select></label>
+            <label>Biztonsági profil<select name="acl_profile"><option value="">nincs ACL</option><option value="guest">vendég (csak internet)</option><option value="iot">IoT (szerver VLAN + internet)</option></select></label>
+          </div>
+          <div class="row2">
+            <label>Switchport<select name="port" id="fPort"></select></label>
+            <label>Végpont neve<input name="endpoint" value="Marketing PC"></label>
+          </div>
+          <div class="btns">
+            <button type="submit" class="primary">Terv ellenőrzése</button>
+            <button type="button" id="applyBtn" class="success" disabled>Alkalmazás</button>
+            <button type="button" id="deployBtn" class="danger-btn" disabled style="display:none">⇪ Telepítés az eszközökre</button>
+          </div>
+        </form>
+        <h4>VLAN-ok a telephelyen</h4>
+        <table class="tbl" id="vlanTable"></table>
+        <h4>Változásnapló</h4>
+        <ul class="history" id="history"></ul>
+        <div class="btns">
+          <button class="ghost" id="saveBtn">Mentés a halozat.yaml-be</button>
+          <button class="ghost danger" id="resetBtn">Visszaállítás a fájlból</button>
+        </div>
+      </div>
+      <div class="card wide">
+        <h3>Eredmény</h3>
+        <div id="planOut" class="muted">Add meg az új VLAN adatait, majd kattints a „Terv ellenőrzése” gombra.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== KONFIGURÁCIÓK ===================== -->
+  <section class="tab" id="tab-cfg">
+    <div class="cfg-grid">
+      <div class="card list" id="cfgList"></div>
+      <div class="card wide">
+        <div class="sub-tabs" id="cfgViews" style="display:none"><button data-v="run" class="active">Futó config</button><button data-v="plan">Terv szerint</button>
+          <button data-v="drift">Eltérés a tervtől <span class="n"></span></button><button data-v="change">Változás az előző óta <span class="n"></span></button></div>
+        <div class="cfg-head"><h3 id="cfgTitle">Konfiguráció</h3>
+          <div class="btns"><button class="ghost" id="cfgCopy">Másolás</button><button class="ghost" id="cfgDl">Letöltés</button></div></div>
+        <pre class="code" id="cfgView"></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== VALIDÁLÁS ===================== -->
+  <section class="tab" id="tab-val">
+    <div class="plan-grid">
+      <div class="card">
+        <h3 id="valTitle">A jelenlegi terv ellenőrzése</h3>
+        <div id="valSummary" class="vsum"></div>
+        <ul class="checks" id="valList"></ul>
+      </div>
+      <div class="card wide">
+        <h3>Hibás terv bemutatása</h3>
+        <p class="muted">Valós hibák a projekt történetéből: a validátor a konfigurálás előtt kiszűri őket.</p>
+        <div class="demos" id="demos"></div>
+        <div id="demoOut"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== AUDIT ===================== -->
+  <section class="tab" id="tab-aud">
+    <div class="card">
+      <div class="aud-head">
+        <h3>Megfelelőségi audit</h3>
+        <div class="btns">
+          <select id="audSet"></select>
+          <label class="ghost upl">Running-configok feltöltése<input type="file" id="audUp" multiple accept=".txt" hidden></label>
+        </div>
+      </div>
+      <div class="compare" id="audCompare"></div>
+      <div class="tiles" id="audTiles"></div>
+      <div id="audDetail"></div>
+    </div>
+  </section>
+
+  <!-- ===================== SENTINEL ===================== -->
+  <section class="tab" id="tab-sen">
+    <div class="card sen-bar">
+      <div class="sen-left">
+        <div class="sen-eye"><svg viewBox="0 0 64 64"><path d="M4 32C14 16 50 16 60 32 50 48 14 48 4 32z" fill="none" stroke="#f43f5e" stroke-width="4"/><circle cx="32" cy="32" r="9" fill="#f43f5e"/></svg></div>
+        <div><h3 style="margin:0">Sentinel honeypot</h3><div class="muted" id="senStatus">kapcsolódás…</div></div>
+      </div>
+      <div class="btns">
+        <label class="auto"><input type="checkbox" id="senAuto"> Automatikus blokkolás</label>
+        <label class="auto">küszöb <input type="range" id="senThr" min="10" max="80" step="5"><b id="senThrV"></b></label>
+        <button class="danger-btn" id="senSim">▶ Demó támadás indítása</button>
+        <button class="ghost" id="senReset">Események törlése</button>
+      </div>
+    </div>
+    <section class="kpis sen-k" id="senK"></section>
+    <div class="sen-grid">
+      <div class="card"><h3>Élő eseményfolyam</h3><div class="feed" id="senFeed"></div></div>
+      <div class="card"><h3>Támadók</h3><div id="senAtt" class="att-list"></div></div>
+    </div>
+    <div class="sen-grid">
+      <div class="card"><h3>Automatikus válasz – kiadandó parancsok</h3><div id="senResp" class="muted">Még nincs blokkolt támadó.</div></div>
+      <div class="card"><h3>Elfogott hitelesítő adatok</h3><table class="tbl" id="senCreds"></table></div>
+    </div>
+  </section>
+
+  <!-- ===================== EXPORT ===================== -->
+  <section class="tab" id="tab-exp">
+    <div class="card narrow">
+      <h3>Export</h3>
+      <p>Egy ZIP-fájlban letölthető minden, ami a beadandóhoz vagy a Packet Tracerbe másoláshoz kell:</p>
+      <ul><li><b>configs/</b> – minden eszköz generált konfigurációja</li><li><b>cimzesi_terv.csv</b> – az összes interfész címe (Excelben megnyitható)</li>
+        <li><b>validacio.txt</b> – a terv ellenőrzésének eredménye</li><li><b>halozat.yaml</b> – a hálózat forrásfájlja</li></ul>
+      <a class="primary big" href="data/drivecore-configs.zip" download>ZIP letöltése</a>
+    </div>
+  </section>
+</main>
+<div id="toast"></div>
+<div id="modal"></div>
+<script src="icons.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DriveCore Sentinel – háromtelephelyes vállalati hálózat</title>
+<meta name="description" content="Vizsgaremek: Budapest, Debrecen és Győr összekötött hálózata ASA tűzfallal, IPsec VPN-nel, HSRP-redundanciával, PPP CHAP WAN-nal és saját Python hálózatfelderítő szoftverrel.">
+<meta property="og:title" content="DriveCore Sentinel">
+<meta property="og:description" content="Három telephely, egy hálózat – tervezve, megépítve, tesztelve és programból felderítve.">
+<meta property="og:image" content="assets/img/ws_live.webp">
+<meta name="theme-color" content="#EEF2F1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2313233A'/%3E%3Ccircle cx='9' cy='20' r='3.4' fill='%23E2661A'/%3E%3Ccircle cx='16' cy='11' r='3.4' fill='%231F5FD1'/%3E%3Ccircle cx='24' cy='20' r='3.4' fill='%2323925A'/%3E%3Cpath d='M9 20 16 11 24 20' stroke='%23fff' stroke-width='1.6' fill='none'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#tartalom">Ugrás a tartalomra</a>
+
+<header class="top">
+  <a class="brand" href="#" aria-label="DriveCore Sentinel – az oldal teteje">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7"/><circle cx="9" cy="20" r="3.4" class="o"/><circle cx="16" cy="11" r="3.4" class="b"/><circle cx="24" cy="20" r="3.4" class="g"/><path d="M9 20 16 11 24 20"/></svg>
+    <span>DriveCore Sentinel</span>
+  </a>
+  <nav aria-label="Fő navigáció">
+    <a href="#telephelyek">Telephelyek</a>
+    <a href="#csomagut">Egy csomag útja</a>
+    <a href="#biztonsag">Biztonság</a>
+    <a href="#netops">NetOps</a>
+    <a href="#kovetelmenyek">Követelmények</a>
+    <a class="doc" href="assets/docs/DriveCore_Sentinel_dokumentacio.pdf">Dokumentáció (PDF)</a>
+  </nav>
+</header>
+
+<main id="tartalom">
+<!-- ============================================================ HERO -->
+<section class="hero">
+  <div class="hero-text">
+    <h1>Három város,<br>egy hálózat.</h1>
+    <p class="lead">A DriveCore budapesti központját, debreceni szerverparkját és győri logisztikai telephelyét kötöttük össze: tűzfallal, titkosított VPN-alagutakkal, kiesésbiztos átjárókkal, és egy saját szoftverrel, amely IP-cím alapján felderíti és figyeli az egészet.</p>
+    <dl class="facts">
+      <div><dt>hálózati eszköz</dt><dd>10</dd></div>
+      <div><dt>VLAN</dt><dd>9</dd></div>
+      <div><dt>IPsec-alagút</dt><dd>2</dd></div>
+      <div><dt>dokumentált teszt</dt><dd>36</dd></div>
+    </dl>
+    <p class="hero-cta"><a class="btn" href="#csomagut">Kövesd végig egy csomag útját</a><a class="btn ghost" href="assets/docs/DriveCore_Sentinel_dokumentacio.pdf">Teljes dokumentáció</a></p>
+  </div>
+
+  <figure class="map" aria-labelledby="mapcap">
+    <svg id="hu" viewBox="0 -10 790 520" role="img" aria-label="Magyarország térképe a három telephellyel és a köztük futó kapcsolatokkal">
+      <defs>
+        <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" class="gridline"/></pattern>
+      </defs>
+      <path id="hu-shape" class="land"/>
+      <g id="links"></g>
+      <g id="packets"></g>
+      <g id="sites"></g>
+    </svg>
+    <div class="legend" id="mapcap">
+      <span><i class="k vpn"></i>IPsec VPN (AES, SHA)</span>
+      <span><i class="k wan"></i>soros WAN, PPP + CHAP</span>
+      <span><i class="k eth"></i>Ethernet a tűzfal felé</span>
+    </div>
+    <aside class="titleblock" aria-label="Rajzlap-fejléc">
+      <div><span>Projekt</span><b>DriveCore Sentinel</b></div>
+      <div><span>Típus</span><b>Szakmai vizsgaremek</b></div>
+      <div><span>Szakma</span><b>Informatikai rendszer- és alkalmazás-üzemeltető technikus</b></div>
+      <div><span>Év</span><b>2026</b></div>
+    </aside>
+  </figure>
+</section>
+
+<!-- ============================================================ TELEPHELYEK -->
+<section id="telephelyek" class="block">
+  <header class="sec-head">
+    <h2>Telephelyek</h2>
+    <p>Minden telephely mást mutat be: a központ a szegmentálást és a tűzfalat, Debrecen a redundanciát, Győr a vezeték nélküli hálózatot és a WAN-t.</p>
+  </header>
+  <div class="sites" role="tablist" aria-label="Telephely kiválasztása">
+    <button role="tab" aria-selected="true" aria-controls="site-panel" data-site="bp">Budapest<small>központ</small></button>
+    <button role="tab" aria-selected="false" aria-controls="site-panel" data-site="deb">Debrecen<small>szerverpark</small></button>
+    <button role="tab" aria-selected="false" aria-controls="site-panel" data-site="gy">Győr<small>logisztika</small></button>
+    <button role="tab" aria-selected="false" aria-controls="site-panel" data-site="isp">Szolgáltató<small>WAN és internet</small></button>
+  </div>
+  <div id="site-panel" class="site-panel" role="tabpanel" aria-live="polite"></div>
+</section>
+
+<!-- ============================================================ CSOMAG ÚTJA -->
+<section id="csomagut" class="block trace-block">
+  <header class="sec-head">
+    <h2>Egy csomag útja</h2>
+    <p>Válassz egy helyzetet, és lépkedj végig rajta úgy, ahogy a Packet Tracer szimulációs módjában tennéd. Minden lépés a valódi konfigurációt írja le.</p>
+  </header>
+  <div class="scenarios" role="tablist" aria-label="Forgatókönyv"></div>
+  <div class="trace">
+    <div class="hops-wrap"><svg id="hops" viewBox="0 0 1000 150" aria-hidden="true"></svg></div>
+    <div class="trace-body">
+      <ol class="steps" id="steps"></ol>
+      <div class="step-ctl">
+        <button class="btn ghost" id="prev" type="button">Előző lépés</button>
+        <button class="btn" id="next" type="button">Következő lépés</button>
+        <span class="verdict" id="verdict" role="status"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ BIZTONSÁG -->
+<section id="biztonsag" class="block">
+  <header class="sec-head">
+    <h2>Rétegzett védelem</h2>
+    <p>Egy kérést előbb a switch, aztán a router, végül a tűzfal vizsgál. Ha az egyik réteg hibázik, a következő még megfogja.</p>
+  </header>
+  <div class="layers">
+    <div class="layer" style="--d:0"><h3>Switchport</h3><p>Lezárt szabad portok, PortFast csak végpontokon, szűkített trunk-VLAN-lista, nem használt natív VLAN 99.</p></div>
+    <div class="layer" style="--d:1"><h3>Szegmentálás</h3><p>Hét VLAN Budapesten: vezetés, HR, IT, szerverek, vendég, IoT és karantén – mind külön alhálózatban.</p></div>
+    <div class="layer" style="--d:2"><h3>Router-ACL</h3><p>A BP-R1 kiterjesztett IPv4- és IPv6-listái a VLAN-ok között szűrnek; a vendég csak az internetet éri el.</p></div>
+    <div class="layer" style="--d:3"><h3>ASA 5506-X tűzfal</h3><p>Zónák, INSIDE-IN és OUTSIDE-IN szabályok, címfordítás. A tiltott csomagot csendben eldobja, nem árulja el magát.</p></div>
+    <div class="layer" style="--d:4"><h3>WAN és VPN</h3><p>A soros vonalak csak kölcsönös CHAP-hitelesítés után épülnek fel; a telephelyek közti forgalom IPsec-alagútban, titkosítva halad.</p></div>
+    <div class="layer" style="--d:5"><h3>Menedzsment</h3><p>Csak SSHv2, helyi felhasználó, és csak a menedzsment- és az IT-VLAN-ból.</p></div>
+  </div>
+</section>
+
+<!-- ============================================================ NETOPS -->
+<section id="netops" class="block netops">
+  <header class="sec-head">
+    <h2>NetOps: a hálózat, ahogy a program látja</h2>
+    <p>Egy Pythonban írt vezérlőpult. Megadsz neki egyetlen IP-címet, ő bejelentkezik SSH-n, lekéri a konfigurációt és az állapotot, a CDP-szomszédok és az útvonalak mentén továbbhalad, és felrajzolja a teljes hálózatot.</p>
+  </header>
+
+  <div class="frame" id="demo-frame">
+    <div class="frame-bar">
+      <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="addr">NetOps Control Center – élő demó</span>
+      <a href="demo/index.html" target="_blank" rel="noopener">Megnyitás teljes képernyőn</a>
+    </div>
+    <div class="frame-view">
+      <iframe src="demo/index.html" title="A NetOps vezérlőpult interaktív demója" loading="lazy"></iframe>
+      <a class="frame-poster" href="demo/index.html" target="_blank" rel="noopener">
+        <img src="assets/img/ws_live.webp" alt="A NetOps élő topológiája" width="1800" height="1080">
+        <span class="btn">Demó megnyitása</span>
+      </a>
+    </div>
+  </div>
+  <p class="frame-note">Ez maga a vezérlőpult, a böngésződben fut. A szerver helyett egy valódi futásból rögzített adatokat játszik vissza, a hibaszimulációt pedig helyben számolja. Valódi eszközökhöz a NetOps-ot helyben kell futtatni.</p>
+
+  <div class="console-row">
+    <div>
+      <h3>Próbáld ki</h3>
+      <ol class="try">
+        <li>A <b>Felderítés</b> fülön indítsd el a szimulált labort: egyetlen IP-címből kirajzolódik a hálózat.</li>
+        <li>Nyisd meg a <b>Topológiában</b>, kattints egy kábelre vagy eszközre, és húzd ki, kapcsold le.</li>
+        <li>Figyeld a jelzést: piros kapcsolat, felugró üzenet, és ha az L3-SW1-et kapcsolod le, a HSRP-átállás.</li>
+        <li>A <b>VLAN-tervezőben</b> kérd le a javaslatot, aztán <b>Telepítés az eszközökre</b>: a változás pillanatképbe kerül.</li>
+        <li>A <b>Sentinel</b> fülön indíts demó támadást, és nézd, ahogy a csapda elkapja és kitiltja a támadót.</li>
+      </ol>
+    </div>
+    <div class="console-side">
+      <h3>Mit csinál</h3>
+      <ul class="plain">
+        <li><b>Felderít.</b> show version, running-config, CDP, MAC- és ARP-tábla, HSRP, OSPF, IKE – eszközönként, párhuzamosan.</li>
+        <li><b>Következtet.</b> A kapcsolatokat a CDP-ből, a közös pont-pont alhálózatokból (az ASA nem küld CDP-t) és a portleírásokból rakja össze.</li>
+        <li><b>Figyel.</b> Ha kihúzol egy kábelt, másodperceken belül pirosra vált, és jelzi a HSRP-átállást.</li>
+        <li><b>Összevet.</b> Minden futás pillanatkép; látszik, mi változott az előző óta, és mi tér el a tervtől.</li>
+        <li><b>Telepít.</b> Az új VLAN-t ki is tolja az eszközökre, aztán újra lekérdezi őket ellenőrzésképp.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="sentinel">
+    <h3>Sentinel – csapda a hálózatban</h3>
+    <p>A karantén-VLAN-ban egy honeypot Cisco routernek adja ki magát: nyitott Telnet, webes admin, FTP. Aki rajta próbálkozik, annak minden lépése a naplóba kerül, a belépési jelszavakkal együtt. Egy küszöb fölött a vezérlőpult automatikusan tiltó szabályt tesz az ASA-ra vagy a router-ACL-re, a forrás helyétől függően.</p>
+  </div>
+</section>
+
+<!-- ============================================================ PT -->
+<section class="block pt">
+  <header class="sec-head">
+    <h2>A Packet Tracer-prototípus</h2>
+    <p>A hálózat először Packet Tracerben épült fel, ott készült a 36 teszt is. A szimulátor eltéréseit (például az ASA állapotkezelését) külön fejezet dokumentálja, a valódi eszközön helyes megoldással együtt.</p>
+  </header>
+  <figure class="shot pt-shot"><img src="assets/img/pt_topologia.webp" alt="A teljes hálózat Packet Tracer-topológiája: Budapest, a szolgáltató, Győr és Debrecen" loading="lazy" width="1636" height="581"></figure>
+</section>
+
+<!-- ============================================================ KKK -->
+<section id="kovetelmenyek" class="block">
+  <header class="sec-head">
+    <h2>Követelmények</h2>
+    <p>A vizsgaremek követelményei és az, hogy a projekt hol teljesíti őket. A dokumentációban minden fejezet mellett zöld keret jelzi ugyanezt.</p>
+  </header>
+  <table class="req">
+    <thead><tr><th scope="col">Követelmény</th><th scope="col">Megvalósítás</th><th scope="col">Állapot</th></tr></thead>
+    <tbody id="reqs"></tbody>
+  </table>
+</section>
+</main>
+
+<footer class="foot">
+  <div>
+    <b>DriveCore Sentinel</b>
+    <p>Szakmai vizsgaremek, 2026. A DriveCore kitalált cég; a címek a dokumentációs (2001:DB8::/32) és magán-tartományokból valók.</p>
+  </div>
+  <div class="foot-links">
+    <a href="assets/docs/DriveCore_Sentinel_dokumentacio.pdf">Dokumentáció (PDF)</a>
+    <a id="repo-link" href="#">Forráskód a GitHubon</a>
+  </div>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>
